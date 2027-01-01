@@ -1,0 +1,40 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-page: #f3f6f9;
+  --color-ink: #152238;
+  --color-muted: #51607a;
+  --color-line: #c9d3df;
+  --color-holds: #2a78d6;
+  --color-holds-ink: #1b5aa6;
+  --color-fails: #eb6834;
+  --color-fails-soft: #fbe0d3;
+  --color-fails-ink: #a83a0e;
+  --color-undefined: #8792a3;
+  --color-undefined-soft: #e3e8ee;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  body {
+    @apply bg-page text-ink antialiased;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-holds);
+    outline-offset: 2px;
+  }
+}
+
+@utility hatch-fails {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--color-fails) 0 2px,
+    var(--color-fails-soft) 2px 6px
+  );
+}
+
+@utility stripe-undefined {
+  background: repeating-linear-gradient(0deg, var(--color-undefined) 0 1px, var(--color-undefined-soft) 1px 5px);
+}
