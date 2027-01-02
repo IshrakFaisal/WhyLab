@@ -1,0 +1,185 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/schibsted-grotesk/index.css';
+@import '@fontsource-variable/spline-sans-mono/index.css';
+@import '@fontsource-variable/stix-two-text/wght-italic.css';
+
+@theme {
+  --font-sans: 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Spline Sans Mono Variable', ui-monospace, monospace;
+  --font-math: 'STIX Two Text Variable', 'Cambria Math', Georgia, serif;
+
+  /* The notebook: light pages for reading and writing. */
+  --color-page: #f3f7f6;
+  --color-ink: #10262b;
+  --color-muted: #4b6268;
+  --color-line: #cbd8d8;
+  --color-petrol: #0e4851;
+  --color-petrol-bright: #146572;
+
+  /* The bench: a steel optical table under a lamp, dark enough for hot wire to light it up. */
+  --color-bench: #0c2327;
+  --color-bench-raised: #14353b;
+  --color-bench-line: #336068;
+  --color-chalk: #eef5f3;
+  --color-chalk-muted: #aec4c6;
+  --color-wire: #78919a;
+  /* Hot wire, and the handles students can move. */
+  --color-ember: #e8502a;
+
+  /* One colour per quantity, used everywhere that quantity appears. */
+  --color-volt: #f4b93f;
+  --color-volt-ink: #855600;
+  --color-amp: #6fc6ff;
+  --color-amp-ink: #07609f;
+  --color-ohm: #7edaa4;
+  --color-ohm-ink: #17703f;
+
+  --color-holds: #2a78d6;
+  --color-holds-ink: #1b5aa6;
+  --color-fails: #eb6834;
+  --color-fails-soft: #fbe0d3;
+  --color-fails-ink: #a83a0e;
+  --color-undefined: #8792a3;
+  --color-undefined-soft: #e3e8ee;
+
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-enter: enter 380ms var(--ease-settle) both;
+  --animate-pop: pop 420ms var(--ease-settle) both;
+  --animate-nudge: nudge 1.8s ease-in-out infinite;
+
+  --animate-reach: reach 900ms var(--ease-settle) 500ms both;
+
+  @keyframes reach {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0.4;
+      transform: scale(0.4);
+    }
+  }
+  @keyframes nudge {
+    50% {
+      opacity: 0.35;
+    }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  body {
+    @apply bg-page font-sans text-ink antialiased;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-holds);
+    outline-offset: 2px;
+  }
+  .on-bench :focus-visible {
+    outline-color: var(--color-chalk);
+  }
+  /* SVG parts draw their own focus frame, because outlines on SVG groups are unreliable. */
+  svg [data-part]:focus {
+    outline: none;
+  }
+  svg [data-part] > .focus-frame {
+    opacity: 0;
+  }
+  svg [data-part]:focus-visible > .focus-frame {
+    opacity: 1;
+  }
+}
+
+@utility hatch-fails {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--color-fails) 0 2px,
+    var(--color-fails-soft) 2px 6px
+  );
+}
+
+@utility stripe-undefined {
+  background: repeating-linear-gradient(0deg, var(--color-undefined) 0 1px, var(--color-undefined-soft) 1px 5px);
+}
+
+/* Steel with a grid of mounting holes, lit from above. */
+@utility bench-surface {
+  background-color: var(--color-bench);
+  background-image:
+    radial-gradient(circle at 50% 50%, rgb(3 14 16 / 0.75) 0 1.6px, rgb(255 255 255 / 0.07) 1.9px 2.5px, transparent 3px),
+    radial-gradient(120% 90% at 38% 12%, #1f5059 0%, #143b42 38%, #0c2327 78%);
+  background-size:
+    34px 34px,
+    100% 100%;
+}
+
+/* Where an equation lives: a piece of the bench, in the bench's own brighter inks. */
+@utility plate {
+  --color-volt-ink: var(--color-volt);
+  --color-amp-ink: var(--color-amp);
+  --color-ohm-ink: var(--color-ohm);
+  --color-muted: var(--color-chalk-muted);
+  --color-ink: var(--color-chalk);
+  margin-inline: -0.75rem;
+  border-radius: 0.875rem;
+  background: radial-gradient(130% 150% at 50% 0%, #1f5059, #0c2327 85%);
+  padding: 1.25rem 0.875rem;
+  color: var(--color-chalk);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+}
+
+/* The thumb is the same brass as the contacts on the bench. */
+@utility brass-slider {
+  --fill: var(--color-petrol);
+  --at: calc(0.75rem + var(--share) * (100% - 1.5rem));
+  display: block;
+  width: 100%;
+  height: 2.75rem;
+  appearance: none;
+  border-radius: 0.5rem;
+  background: linear-gradient(90deg, var(--fill) var(--at), var(--color-line) var(--at)) center / 100% 0.5rem no-repeat;
+  &:not(:disabled) {
+    cursor: pointer;
+  }
+  &:focus-visible {
+    outline-offset: -0.25rem;
+  }
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.5rem;
+    height: 1.75rem;
+    border: 1px solid #5d3a18;
+    border-radius: 0.375rem;
+    background: linear-gradient(#f7d99a, #dca65c 20%, #a96f35 65%, #7c4e22);
+    box-shadow: 0 2px 4px rgb(0 0 0 / 0.3);
+  }
+  &::-moz-range-thumb {
+    width: 1.5rem;
+    height: 1.75rem;
+    border: 1px solid #5d3a18;
+    border-radius: 0.375rem;
+    background: linear-gradient(#f7d99a, #dca65c 20%, #a96f35 65%, #7c4e22);
+    box-shadow: 0 2px 4px rgb(0 0 0 / 0.3);
+  }
+  &:disabled {
+    --fill: var(--color-undefined);
+  }
+  &:disabled::-webkit-slider-thumb {
+    filter: grayscale(1);
+  }
+  &:disabled::-moz-range-thumb {
+    filter: grayscale(1);
+  }
+}
