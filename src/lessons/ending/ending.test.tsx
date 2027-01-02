@@ -81,11 +81,11 @@ describe('building a law from pieces', () => {
 
 describe('the way onwards', () => {
   it('leads to the next puzzle, and from the last to one not found yet', () => {
-    expect(CONCEPTS.slice(0, 7).map(({ id }) => nextAfter(id))).toEqual(['kcl', 'kvl', 'thevenin', 'norton', 'dijkstra', 'momentum', 'newton-raphson'])
+    expect(CONCEPTS.slice(0, 8).map(({ id }) => nextAfter(id))).toEqual(['kcl', 'kvl', 'thevenin', 'norton', 'dijkstra', 'momentum', 'newton-raphson', 'greedy'])
     saveFinished('ohms-law')
-    expect(nextAfter('newton-raphson')).toBe('kcl')
+    expect(nextAfter('greedy')).toBe('kcl')
     for (const { id } of CONCEPTS) saveFinished(id)
-    expect(nextAfter('newton-raphson')).toBeNull()
+    expect(nextAfter('greedy')).toBeNull()
   })
 })
 
@@ -118,7 +118,7 @@ describe('the ending', () => {
 
   it('leads from a found law to the next puzzle', () => {
     open('kcl', 'found')
-    expect(screen.getByText('Law 2 of 8')).toBeInTheDocument()
+    expect(screen.getByText('Law 2 of 9')).toBeInTheDocument()
     expect(screen.getByText('live numbers')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Go to puzzle 3' })).toHaveAttribute('href', '#/kvl')
     expect(screen.getByRole('link', { name: 'Puzzle 2: A second coil joins in, found' })).toHaveAttribute('aria-current', 'page')
@@ -126,7 +126,7 @@ describe('the ending', () => {
 
   it('leads back to the map when every law is found', () => {
     for (const { id } of CONCEPTS) saveFinished(id)
-    open('newton-raphson', 'found')
+    open('greedy', 'found')
     expect(screen.getByRole('heading', { name: 'You have solved every puzzle' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Go to puzzle/ })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'See the map' })).toHaveAttribute('href', '#/')

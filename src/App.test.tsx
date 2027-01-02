@@ -170,13 +170,14 @@ describe('choosing a puzzle', () => {
     expect(screen.getByRole('link', { name: /one battery, two coils/i })).toHaveAttribute('href', '#/ohms-law')
     expect(screen.getByRole('link', { name: /a second coil joins in/i })).toHaveAttribute('href', '#/kcl')
     expect(screen.getByRole('link', { name: /the dead circuit/i })).toHaveAttribute('href', '#/kvl')
-    expect(document.body.textContent).not.toMatch(/ohm's|current law|voltage law|thevenin|norton|dijkstra|momentum|newton|raphson/i)
+    expect(document.body.textContent).not.toMatch(/ohm's|current law|voltage law|thevenin|norton|dijkstra|momentum|newton|raphson|greedy/i)
     expect(screen.getByRole('link', { name: /two sealed boxes/i })).toHaveAttribute('href', '#/thevenin')
     expect(screen.getByRole('link', { name: /a wire across the box/i })).toHaveAttribute('href', '#/norton')
     expect(screen.getByRole('link', { name: /twenty-one routes/i })).toHaveAttribute('href', '#/dijkstra')
     expect(screen.getByRole('link', { name: /two ways to crash/i })).toHaveAttribute('href', '#/momentum')
     expect(screen.getByRole('link', { name: /hunting for √2/i })).toHaveAttribute('href', '#/newton-raphson')
-    expect(screen.getByText(/planned/i).parentElement).toHaveTextContent(/Greedy algorithm, Hooke’s law, Central limit theorem/)
+    expect(screen.getByRole('link', { name: /biggest coin first/i })).toHaveAttribute('href', '#/greedy')
+    expect(screen.getByText(/planned/i).parentElement).toHaveTextContent(/Hooke’s law, Central limit theorem/)
   })
 
   it('names a law once its lesson is finished', () => {

@@ -5,6 +5,8 @@ import { type ConceptId, CONCEPTS } from './concepts/concepts'
 import { useRoute } from './hooks/useRoute'
 import { DijkstraLesson } from './lessons/dijkstra/DijkstraLesson'
 import { dijkstraReducer, startDijkstra } from './lessons/dijkstra/lesson'
+import { GreedyLesson } from './lessons/greedy/GreedyLesson'
+import { greedyReducer, startGreedy } from './lessons/greedy/lesson'
 import { KclLesson } from './lessons/kcl/KclLesson'
 import { kclReducer, startKcl } from './lessons/kcl/lesson'
 import { KvlLesson } from './lessons/kvl/KvlLesson'
@@ -21,7 +23,9 @@ import { startThevenin, theveninReducer } from './lessons/thevenin/lesson'
 import { TheveninLesson } from './lessons/thevenin/TheveninLesson'
 import { SecondWay } from './lessons/second-way/SecondWay'
 import { startWays, WAYS, waysReducer } from './lessons/second-way/ways'
+import { ChangeMapPage } from './pages/ChangeMapPage'
 import { DijkstraLab } from './pages/DijkstraLab'
+import { GreedyLab } from './pages/GreedyLab'
 import { Home } from './pages/Home'
 import { KclLab } from './pages/KclLab'
 import { KvlLab } from './pages/KvlLab'
@@ -41,7 +45,7 @@ import { OHMS_LAW_MAP } from './simulations/ohms-law/ohms-law-map'
 import { THEVENIN_MAP } from './simulations/thevenin/thevenin-map'
 
 const MAPS = { 'ohms-law': OHMS_LAW_MAP, kcl: KCL_MAP, kvl: KVL_MAP, thevenin: THEVENIN_MAP, norton: NORTON_MAP, momentum: MOMENTUM_MAP }
-const LABS = { 'ohms-law': OhmsLawLab, kcl: KclLab, kvl: KvlLab, thevenin: TheveninLab, norton: NortonLab, dijkstra: DijkstraLab, momentum: MomentumLab, 'newton-raphson': NewtonLab }
+const LABS = { 'ohms-law': OhmsLawLab, kcl: KclLab, kvl: KvlLab, thevenin: TheveninLab, norton: NortonLab, dijkstra: DijkstraLab, momentum: MomentumLab, 'newton-raphson': NewtonLab, greedy: GreedyLab }
 const titleOf = (concept: ConceptId) => CONCEPTS.find((c) => c.id === concept)!.title
 
 export function App() {
@@ -55,6 +59,7 @@ export function App() {
   const [roads, dispatchRoads] = useReducer(dijkstraReducer, undefined, startDijkstra)
   const [crashes, dispatchCrashes] = useReducer(momentumReducer, undefined, startMomentum)
   const [lines, dispatchLines] = useReducer(newtonReducer, undefined, startNewton)
+  const [coins, dispatchCoins] = useReducer(greedyReducer, undefined, startGreedy)
 
   const [ways, dispatchWays] = useReducer(waysReducer, undefined, startWays)
 
@@ -85,6 +90,8 @@ export function App() {
           <RouteMapPage />
         ) : route.concept === 'newton-raphson' ? (
           <StartMapPage />
+        ) : route.concept === 'greedy' ? (
+          <ChangeMapPage />
         ) : (
           <TruthMapPage key={route.concept} subject={MAPS[route.concept]} />
         )
@@ -114,6 +121,8 @@ export function App() {
             <MomentumLesson state={crashes} dispatch={dispatchCrashes} />
           ) : route.concept === 'newton-raphson' ? (
             <NewtonLesson state={lines} dispatch={dispatchLines} />
+          ) : route.concept === 'greedy' ? (
+            <GreedyLesson state={coins} dispatch={dispatchCoins} />
           ) : (
             <OhmsLawLesson state={ohmsLaw} dispatch={dispatchOhmsLaw} />
           )}

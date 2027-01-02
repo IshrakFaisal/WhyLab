@@ -82,7 +82,7 @@ const circuit = (move: string) => (
 )
 
 /** Concepts whose law is a formula. */
-export type FormulaId = Exclude<ConceptId, 'dijkstra'>
+export type FormulaId = Exclude<ConceptId, 'dijkstra' | 'greedy'>
 
 export const LAWS: Record<FormulaId, Law> = {
   'ohms-law': {
@@ -190,6 +190,16 @@ export const LAWS: Record<FormulaId, Law> = {
 /** What every ending says about its law or method. */
 export const FACTS: Record<ConceptId, Pick<Law, 'kind' | 'by' | 'says' | 'play'>> = {
   ...LAWS,
+  greedy: {
+    kind: 'A method, safe only for some problems',
+    by: 'Jack Edmonds, 1971, on when it can be trusted',
+    says: 'Take the piece that looks best now, never take it back, and repeat. With coins, the largest first always uses the fewest when each coin divides the next.',
+    play: (
+      <>
+        <strong>The machine is yours now.</strong> Change the coins and the amount, and watch for the red cross. Old British coins are in pence.
+      </>
+    ),
+  },
   dijkstra: {
     kind: 'A proven method',
     by: 'Edsger Dijkstra, 1959',

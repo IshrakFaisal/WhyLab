@@ -45,6 +45,7 @@
   --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
   --animate-enter: enter 380ms var(--ease-settle) both;
   --animate-pop: pop 420ms var(--ease-settle) both;
+  --animate-drop: drop 420ms var(--ease-settle) both;
   --animate-nudge: nudge 1.8s ease-in-out infinite;
 
   --animate-reach: reach 900ms var(--ease-settle) 500ms both;
@@ -64,6 +65,13 @@
     from {
       opacity: 0.4;
       transform: scale(0.4);
+    }
+  }
+  /* A coin falling from the machine into its tray. */
+  @keyframes drop {
+    from {
+      opacity: 0;
+      transform: translateY(-70px);
     }
   }
   @keyframes nudge {

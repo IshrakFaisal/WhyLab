@@ -41,7 +41,7 @@ describe('the home page', () => {
 
   it('numbers the puzzles from basic to advanced', () => {
     render(<App />)
-    expect(screen.getAllByRole('link', { name: /Start puzzle \d/ }).map((link) => link.getAttribute('href'))).toEqual(['#/ohms-law', '#/kcl', '#/kvl', '#/thevenin', '#/norton', '#/dijkstra', '#/momentum', '#/newton-raphson'])
+    expect(screen.getAllByRole('link', { name: /Start puzzle \d/ }).map((link) => link.getAttribute('href'))).toEqual(['#/ohms-law', '#/kcl', '#/kvl', '#/thevenin', '#/norton', '#/dijkstra', '#/momentum', '#/newton-raphson', '#/greedy'])
     expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Basic', 'Intermediate', 'Advanced', 'Beyond circuits', 'Planned'])
   })
 
@@ -53,7 +53,7 @@ describe('the home page', () => {
   })
 
   it('offers no next puzzle when every one is solved', () => {
-    for (const id of ['ohms-law', 'kcl', 'kvl', 'thevenin', 'norton', 'dijkstra', 'momentum', 'newton-raphson'] as const) saveFinished(id)
+    for (const id of ['ohms-law', 'kcl', 'kvl', 'thevenin', 'norton', 'dijkstra', 'momentum', 'newton-raphson', 'greedy'] as const) saveFinished(id)
     render(<App />)
     expect(screen.queryByRole('link', { name: /^(Start|Carry on) with/ })).not.toBeInTheDocument()
   })

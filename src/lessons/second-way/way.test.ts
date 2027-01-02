@@ -40,6 +40,10 @@ const FAILURES = {
     { rule: 0, at: { area: 12, width: 4 }, says: Math.sqrt(12), gives: 3.5 },
     { rule: 2, at: { area: 16, width: 4 }, says: 2, gives: 4 },
   ],
+  greedy: [
+    { rule: 0, at: { bag: 3, a: 2, b: 4, c: 2 }, says: 6, gives: 12 },
+    { rule: 1, at: { bag: 3, a: 2, b: 6, c: 4 }, says: 12, gives: 18 },
+  ],
 } as const
 
 describe.each(CONCEPTS.map(({ id }) => id))('the second way to %s', (id) => {
@@ -81,7 +85,7 @@ describe.each(CONCEPTS.map(({ id }) => id))('the second way to %s', (id) => {
 
   it('never names the law before it is found', () => {
     const words = JSON.stringify([way.title, way.titles.slice(0, 3), way.wonder, way.explore, way.jobs, way.claims.map(({ text }) => text)])
-    expect(words).not.toMatch(/Ohm’s|Ohm's|Kirchhoff|Thevenin|Norton|Dijkstra|momentum|newton|raphson/i)
+    expect(words).not.toMatch(/Ohm’s|Ohm's|Kirchhoff|Thevenin|Norton|Dijkstra|momentum|newton|raphson|greedy/i)
   })
 })
 

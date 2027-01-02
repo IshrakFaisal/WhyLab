@@ -12,6 +12,12 @@ export function Materials() {
         <linearGradient id="m-steel" {...down}>
           {stops([0, '#6d878b'], [0.05, '#4a6367'], [0.5, '#3a5257'], [1, '#283e43'])}
         </linearGradient>
+        <linearGradient id="m-copper" {...down}>
+          {stops([0, '#f3b08f'], [0.18, '#cf7a52'], [0.6, '#9c4f2e'], [1, '#63301a'])}
+        </linearGradient>
+        <linearGradient id="m-silver" {...down}>
+          {stops([0, '#f4f8f8'], [0.18, '#c3d0d1'], [0.6, '#8b9d9f'], [1, '#55686b'])}
+        </linearGradient>
         <linearGradient id="m-case" {...down}>
           {stops([0, '#1d4148'], [1, '#122d33'])}
         </linearGradient>

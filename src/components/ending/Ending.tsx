@@ -8,6 +8,7 @@ import { FooterBar } from '../lesson/LessonShell'
 import { Button } from '../ui/Button'
 import { Kind } from '../ui/Note'
 import { LawNumber, NextOnMap, OnwardsBar } from './Onwards'
+import { WriteChange } from './WriteChange'
 import { WriteLaw } from './WriteLaw'
 import { WriteMethod } from './WriteMethod'
 
@@ -24,7 +25,11 @@ interface Props {
 
 /** How every lesson ends: the puzzle answered, the law rebuilt, then its name and the next puzzle. */
 export function Ending({ concept, step, onStep, onRestart, live, children }: Props) {
-  if (step === 'write') return concept === 'dijkstra' ? <WriteMethod onDone={() => onStep('found')} /> : <WriteLaw concept={concept} onDone={() => onStep('found')} />
+  if (step === 'write') {
+    const onDone = () => onStep('found')
+    if (concept === 'dijkstra') return <WriteMethod onDone={onDone} />
+    return concept === 'greedy' ? <WriteChange onDone={onDone} /> : <WriteLaw concept={concept} onDone={onDone} />
+  }
   if (step === 'solved') {
     return (
       <>

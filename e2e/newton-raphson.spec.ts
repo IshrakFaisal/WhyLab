@@ -99,7 +99,7 @@ test('a student can go from the reason to the name of the method', async ({ page
   await check(page, 'Job 3, solved')
   await button(page, 'Finish the lesson').click()
   await check(page, 'Solved')
-  await nameTheLaw(page, { wrong: ['guess', 'plus', 'height', 'divided by', 'slope'], swap: ['plus', 'minus'], law: 'the Newton–Raphson method', next: 'Go to puzzle 1' })
+  await nameTheLaw(page, { wrong: ['guess', 'plus', 'height', 'divided by', 'slope'], swap: ['plus', 'minus'], law: 'the Newton–Raphson method', next: 'Go to puzzle 9' })
   await dial(page, 'c', 7)
   await follow(page, 2)
   await check(page, 'The curve at the end')

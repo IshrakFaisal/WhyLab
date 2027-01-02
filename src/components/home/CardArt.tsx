@@ -17,11 +17,11 @@ interface Art {
 
 /** The circuit each lesson opens with. It stays cold until the puzzle is solved. */
 export function CardArt({ id, lit }: Art & { id: ConceptId }) {
-  const Circuit = { 'ohms-law': TwoCoilsArt, kcl: ForkArt, kvl: LoopArt, thevenin: BoxesArt, norton: ShortArt, dijkstra: RoadsArt, momentum: CartsArt, 'newton-raphson': TangentArt }[id]
+  const Circuit = { 'ohms-law': TwoCoilsArt, kcl: ForkArt, kvl: LoopArt, thevenin: BoxesArt, norton: ShortArt, dijkstra: RoadsArt, momentum: CartsArt, 'newton-raphson': TangentArt, greedy: CoinsArt }[id]
   return (
     <svg viewBox="0 0 560 310" className="block size-full" aria-hidden="true">
       <Circuit lit={lit} />
-      {!['thevenin', 'norton', 'dijkstra', 'momentum', 'newton-raphson'].includes(id) && <CellStack layout={BATTERY} cells={MAX_CELLS} />}
+      {!['thevenin', 'norton', 'dijkstra', 'momentum', 'newton-raphson', 'greedy'].includes(id) && <CellStack layout={BATTERY} cells={MAX_CELLS} />}
     </svg>
   )
 }
@@ -213,6 +213,52 @@ function TangentArt({ lit }: Art) {
       <text x={guess.x} y={286} textAnchor="middle" fontSize={34} className="fill-chalk font-mono font-semibold">
         {lit ? '1.41421356…' : '√2 = ?'}
       </text>
+    </>
+  )
+}
+
+/** Six to pay: the machine's three coins, and the two that do it once the puzzle is solved. */
+function CoinsArt({ lit }: Art) {
+  const metal: Record<number, string> = { 4: 'url(#m-brass)', 3: 'url(#m-silver)', 1: 'url(#m-copper)' }
+  const unit = 76
+  const tray = (coins: readonly number[], y: number) => {
+    let at = 52
+    return (
+      <>
+        <rect x={46} y={y} width={6 * unit + 12} height={62} rx={8} className="fill-[#07171a] stroke-bench-line" strokeWidth={2} />
+        {coins.map((coin, i) => {
+          const x = at
+          at += coin * unit
+          return (
+            <g key={i}>
+              <rect x={x + 1} y={y + 6} width={coin * unit - 2} height={50} rx={8} fill={metal[coin]} stroke="#07171a" strokeWidth={2} />
+              <text x={x + (coin * unit) / 2} y={y + 42} textAnchor="middle" fontSize={32} className="fill-bench font-extrabold">
+                {coin}
+              </text>
+            </g>
+          )
+        })}
+      </>
+    )
+  }
+  return (
+    <>
+      {[4, 3, 1].map((coin, i) => (
+        <g key={coin} transform={`translate(${130 + i * 150} 66)`}>
+          <circle r={48} fill={metal[coin]} stroke="#07171a" strokeWidth={2} />
+          <circle r={39} fill="none" stroke="#07171a" strokeOpacity={0.4} strokeWidth={2} strokeDasharray="2 4" />
+          <text y={17} textAnchor="middle" fontSize={50} className="fill-bench font-extrabold">
+            {coin}
+          </text>
+        </g>
+      ))}
+      {tray([4, 1, 1], 138)}
+      {tray(lit ? [3, 3] : [], 220)}
+      {!lit && (
+        <text x={280} y={266} textAnchor="middle" fontSize={44} className="fill-volt font-extrabold">
+          ?
+        </text>
+      )}
     </>
   )
 }

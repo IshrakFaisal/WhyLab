@@ -1,5 +1,5 @@
 export type Level = 'Basic' | 'Intermediate' | 'Advanced' | 'Beyond circuits'
-export type ConceptId = 'ohms-law' | 'kcl' | 'kvl' | 'thevenin' | 'norton' | 'dijkstra' | 'momentum' | 'newton-raphson'
+export type ConceptId = 'ohms-law' | 'kcl' | 'kvl' | 'thevenin' | 'norton' | 'dijkstra' | 'momentum' | 'newton-raphson' | 'greedy'
 
 /** Most puzzles end in a law. Some end in a method, a fixed set of steps. */
 export type Noun = 'law' | 'method'
@@ -72,6 +72,14 @@ export const CONCEPTS: readonly {
     noun: 'method',
     level: 'Beyond circuits',
   },
+  {
+    id: 'greedy',
+    title: 'Biggest coin first',
+    puzzle: 'A machine has coins of 4, 3 and 1. It always pays the biggest coin that fits, so 6 takes three coins. Is that the fewest?',
+    law: 'the greedy algorithm',
+    noun: 'method',
+    level: 'Beyond circuits',
+  },
 ]
 
 /** What the puzzles at each level are about. */
@@ -87,4 +95,4 @@ export const nounOf = (id: ConceptId): Noun => conceptOf(id).noun ?? 'law'
 /** Its place on the map, counted from 1. */
 export const numberOf = (id: ConceptId) => CONCEPTS.findIndex((c) => c.id === id) + 1
 
-export const PLANNED = ['Greedy algorithm', 'Hooke’s law', 'Central limit theorem']
+export const PLANNED = ['Hooke’s law', 'Central limit theorem']

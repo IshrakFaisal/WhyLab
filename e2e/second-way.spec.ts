@@ -69,6 +69,12 @@ const JOURNEYS: Journey[] = [
     result: /New side/, answers: [4, 3.5],
     wrong: /exactly the side of a square/, fails: 'but the result is 3.5', right: /halfway between/, law: 'the Newton–Raphson method',
   },
+  {
+    id: 'greedy', puzzle: 'Biggest coin first', way: 'Filling a bag with spice', guess: 'Heap A. It leaves the most room for the others',
+    moves: [[/C, per kg/, 9], [/Bag holds/, 5], [/C, per kg/, 6], [/A, per kg/, 1], [/B, per kg/, 1]],
+    result: /Bag’s value/, answers: [26, 32],
+    wrong: /worth the most in total/, fails: 'this rule gives 12, but the result is 18', right: /highest price per kg/, law: 'the greedy algorithm',
+  },
 ]
 
 for (const { id, puzzle, way, guess, moves, result, answers, wrong, fails, right, law } of JOURNEYS) {
@@ -102,7 +108,7 @@ for (const { id, puzzle, way, guess, moves, result, answers, wrong, fails, right
     await expect(page.getByText(law)).toHaveCount(0)
     await check(page, 'Discover, wrong rule')
     await page.getByText(right).click()
-    await expect(page.getByText(law)).toBeVisible()
+    await expect(page.getByText(law).first()).toBeVisible()
     await expect(page.getByRole('heading', { name: `You found ${law.replace('’', "'")}` })).toBeVisible()
     await expect(page.getByRole('link', { name: `Go to puzzle ${(JOURNEYS.findIndex((j) => j.id === id) + 1) % JOURNEYS.length + 1}` })).toBeVisible()
     await check(page, 'Discover, found')

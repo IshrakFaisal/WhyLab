@@ -21,7 +21,8 @@ interface Props {
   onSelect: (point: Point) => void
 }
 
-const CELL = 8 // canvas pixels per grid cell
+/** Canvas pixels per grid cell. A coarse grid needs more, or its stretched cells look blurred. */
+const cellOf = (columns: number) => (columns < 50 ? 24 : 8)
 
 /** Draws the map. Clicking is a shortcut for the sliders, which also work by keyboard. */
 export function TruthMapView({ map, xAxis, yAxis, summary, selected, onSelect }: Props) {
@@ -67,8 +68,8 @@ export function TruthMapView({ map, xAxis, yAxis, summary, selected, onSelect }:
             ref={canvasRef}
             role="img"
             aria-label={summary}
-            width={xAxis.count * CELL}
-            height={yAxis.count * CELL}
+            width={xAxis.count * cellOf(xAxis.count)}
+            height={yAxis.count * cellOf(xAxis.count)}
             className="absolute inset-0 size-full"
           />
           <div aria-hidden="true" className="pointer-events-none">
@@ -113,13 +114,14 @@ function drawCells(context: CanvasRenderingContext2D, cells: Uint8Array, columns
   const fails = pattern(context, colour('fails-soft'), colour('fails'), 'diagonal')
   const undefinedFill = pattern(context, colour('undefined-soft'), colour('undefined'), 'horizontal')
   const holds = colour('holds')
+  const size = cellOf(columns)
 
   cells.forEach((cell, index) => {
     const column = index % columns
     const row = Math.floor(index / columns)
     context.fillStyle = cell === HOLDS ? holds : cell === FAILS ? fails : undefinedFill
     // Row 0 is the lowest current, so it goes at the bottom.
-    context.fillRect(column * CELL, (rows - 1 - row) * CELL, CELL, CELL)
+    context.fillRect(column * size, (rows - 1 - row) * size, size, size)
   })
 }
 

@@ -34,7 +34,7 @@ export function Home() {
         </div>
 
         <div className="relative mx-auto max-w-5xl">
-          <h2 className="text-3xl font-extrabold tracking-tight md:text-4xl">Eight puzzles, from basic to advanced</h2>
+          <h2 className="text-3xl font-extrabold tracking-tight md:text-4xl">Nine puzzles, from basic to advanced</h2>
           <p className="mt-2 mb-14 text-lg text-chalk-muted">{found === CONCEPTS.length ? 'You have found them all.' : found ? `You have found ${found}. The wire is live as far as you have got.` : 'The first five build on each other, but you can start anywhere.'}</p>
           <PuzzleMap next={next} />
         </div>
