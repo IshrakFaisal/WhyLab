@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { parseFormula } from '../../engine/expression-parser/parse'
+import { mapOf } from '../../engine/truth-map/subject'
 import { heatedVoltage, idealVoltage } from './model'
-import { ohmsLawTruthMap } from './ohms-law-map'
+import { OHMS_LAW_MAP } from './ohms-law-map'
 
 function mapFor(source: string, heating = false) {
   const parsed = parseFormula(source, ['I', 'R'])
   if (!parsed.ok) throw new Error(parsed.error)
-  return ohmsLawTruthMap(parsed.node, heating)
+  return mapOf(OHMS_LAW_MAP, parsed.node, heating)
 }
 
 describe('resistor models', () => {

@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { type CSSProperties, useId } from 'react'
 import { formatQuantity } from '../utils/format'
 
 interface Props {
@@ -10,9 +10,10 @@ interface Props {
   step: number
   value: number
   onChange: (value: number) => void
+  disabled?: boolean
 }
 
-export function ValueSlider({ label, unit, unitName, min, max, step, value, onChange }: Props) {
+export function ValueSlider({ label, unit, unitName, min, max, step, value, onChange, disabled = false }: Props) {
   const id = useId()
   return (
     <div>
@@ -20,7 +21,7 @@ export function ValueSlider({ label, unit, unitName, min, max, step, value, onCh
         <label htmlFor={id} className="font-medium">
           {label}
         </label>
-        <output htmlFor={id} className="font-mono text-lg tabular-nums">
+        <output htmlFor={id} className="font-mono text-lg font-semibold whitespace-nowrap tabular-nums">
           {formatQuantity(value)} {unit}
         </output>
       </div>
@@ -31,16 +32,18 @@ export function ValueSlider({ label, unit, unitName, min, max, step, value, onCh
         max={max}
         step={step}
         value={value}
+        disabled={disabled}
         onChange={(event) => onChange(Number(event.target.value))}
         aria-valuetext={`${formatQuantity(value)} ${unitName}`}
-        className="h-11 w-full cursor-pointer accent-holds focus-visible:-outline-offset-4"
+        style={{ '--share': (value - min) / (max - min) } as CSSProperties}
+        className="brass-slider"
       />
       <div aria-hidden="true" className="-mt-1 flex justify-between text-sm text-muted">
         <span>
-          {min} {unit}
+          {formatQuantity(min)} {unit}
         </span>
         <span>
-          {max} {unit}
+          {formatQuantity(max)} {unit}
         </span>
       </div>
     </div>

@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
   page.on('console', (message) => {
     if (message.type() === 'error') problems.push(message.text())
   })
-  await page.goto('/')
+  await page.goto('/#/ohms-law/truth-map')
 })
 
 test.afterEach(() => expect(problems).toEqual([]))
@@ -65,6 +65,9 @@ test('does not move the page while the selected point changes', async ({ page })
 })
 
 test('works from start to finish by keyboard alone', async ({ page }) => {
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('button', { name: 'Skip to content' })).toBeInViewport()
+  await page.keyboard.press('Enter')
   await page.keyboard.press('Tab')
   await expect(page.getByLabel(/your formula/i)).toBeFocused()
   await page.keyboard.press('ControlOrMeta+A')

@@ -6,3 +6,6 @@ import { afterEach } from 'vitest'
 HTMLCanvasElement.prototype.getContext = () => null
 
 afterEach(cleanup)
+
+// jsdom does not scroll.
+window.scrollTo = () => {}

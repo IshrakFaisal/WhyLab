@@ -3,7 +3,8 @@ import { formatShare } from '../utils/format'
 
 interface Props {
   map: TruthMap
-  tolerancePercent: number
+  /** Leave out when values must match exactly. */
+  tolerancePercent?: number
 }
 
 export function MapSummary({ map, tolerancePercent }: Props) {
@@ -18,7 +19,7 @@ export function MapSummary({ map, tolerancePercent }: Props) {
         </span>
       </p>
       <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-        <LegendItem swatch="bg-holds">Holds (within {tolerancePercent}%)</LegendItem>
+        <LegendItem swatch="bg-holds">{tolerancePercent === undefined ? 'Holds' : `Holds (within ${tolerancePercent}%)`}</LegendItem>
         <LegendItem swatch="hatch-fails">Fails</LegendItem>
         {map.undefinedCount > 0 && (
           <LegendItem swatch="stripe-undefined">

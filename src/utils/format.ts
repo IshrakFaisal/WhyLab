@@ -14,6 +14,16 @@ export function formatQuantity(value: number): string {
   return sign + size.toLocaleString('en-US', { maximumSignificantDigits: 4 })
 }
 
+/** Ammeter reading, to a thousandth of an ampere. Trailing zeros go, but two decimals stay. */
+export function formatCurrent(amperes: number): string {
+  return amperes.toFixed(3).replace(/0$/, '')
+}
+
+/** Three significant figures, so a hot coil reads 6.63 Ω. */
+export function formatResistance(ohms: number): string {
+  return String(Number(ohms.toPrecision(3)))
+}
+
 /** One decimal place, without rounding up to "all" or down to "none". */
 export function formatShare(part: number, total: number): string {
   if (part === 0) return '0%'
@@ -29,3 +39,6 @@ export function formatErrorPercent({ holds, relativeError }: Comparison, toleran
   const limit = 100 * tolerance
   return !holds && rounded === limit ? `just over ${limit}%` : `${formatQuantity(rounded)}%`
 }
+
+/** A measurement, to a thousandth of its unit, so rounding inside the computer never shows. */
+export const formatReading = (value: number) => formatQuantity(Number(value.toFixed(3)))

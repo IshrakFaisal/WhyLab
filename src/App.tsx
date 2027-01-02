@@ -1,134 +1,124 @@
-import { useMemo, useState } from 'react'
-import { FormulaInput } from './components/FormulaInput'
-import { HeatingSwitch } from './components/HeatingSwitch'
-import { MapSummary } from './components/MapSummary'
-import { PointResult, type Prediction } from './components/PointResult'
-import { TruthMapView } from './components/TruthMapView'
-import { ValueSlider } from './components/ValueSlider'
-import type { FormulaNode } from './engine/expression-parser/ast'
-import { evaluate, type EvaluationProblem } from './engine/expression-parser/evaluate'
-import { parseFormula } from './engine/expression-parser/parse'
-import { compare } from './engine/truth-map/truth-map'
-import { CURRENT, modelVoltage, RESISTANCE } from './simulations/ohms-law/model'
-import { CURRENT_AXIS, ohmsLawTruthMap, RESISTANCE_AXIS, TOLERANCE } from './simulations/ohms-law/ohms-law-map'
-import { formatShare } from './utils/format'
+import { useEffect, useReducer } from 'react'
+import { Materials } from './components/bench/Materials'
+import { Header } from './components/ui/Header'
+import { type ConceptId, CONCEPTS } from './concepts/concepts'
+import { useRoute } from './hooks/useRoute'
+import { DijkstraLesson } from './lessons/dijkstra/DijkstraLesson'
+import { dijkstraReducer, startDijkstra } from './lessons/dijkstra/lesson'
+import { KclLesson } from './lessons/kcl/KclLesson'
+import { kclReducer, startKcl } from './lessons/kcl/lesson'
+import { KvlLesson } from './lessons/kvl/KvlLesson'
+import { kvlReducer, startKvl } from './lessons/kvl/lesson'
+import { newtonReducer, startNewton } from './lessons/newton-raphson/lesson'
+import { NewtonLesson } from './lessons/newton-raphson/NewtonLesson'
+import { momentumReducer, startMomentum } from './lessons/momentum/lesson'
+import { MomentumLesson } from './lessons/momentum/MomentumLesson'
+import { nortonReducer, startNorton } from './lessons/norton/lesson'
+import { NortonLesson } from './lessons/norton/NortonLesson'
+import { lessonReducer, startLesson } from './lessons/ohms-law/lesson'
+import { OhmsLawLesson } from './lessons/ohms-law/OhmsLawLesson'
+import { startThevenin, theveninReducer } from './lessons/thevenin/lesson'
+import { TheveninLesson } from './lessons/thevenin/TheveninLesson'
+import { SecondWay } from './lessons/second-way/SecondWay'
+import { startWays, WAYS, waysReducer } from './lessons/second-way/ways'
+import { DijkstraLab } from './pages/DijkstraLab'
+import { Home } from './pages/Home'
+import { KclLab } from './pages/KclLab'
+import { KvlLab } from './pages/KvlLab'
+import { MomentumLab } from './pages/MomentumLab'
+import { NewtonLab } from './pages/NewtonLab'
+import { NortonLab } from './pages/NortonLab'
+import { OhmsLawLab } from './pages/OhmsLawLab'
+import { RouteMapPage } from './pages/RouteMapPage'
+import { StartMapPage } from './pages/StartMapPage'
+import { TheveninLab } from './pages/TheveninLab'
+import { TruthMapPage } from './pages/TruthMapPage'
+import { KCL_MAP } from './simulations/kcl/kcl-map'
+import { KVL_MAP } from './simulations/kvl/kvl-map'
+import { MOMENTUM_MAP } from './simulations/momentum/momentum-map'
+import { NORTON_MAP } from './simulations/norton/norton-map'
+import { OHMS_LAW_MAP } from './simulations/ohms-law/ohms-law-map'
+import { THEVENIN_MAP } from './simulations/thevenin/thevenin-map'
 
-const VARIABLES = ['I', 'R']
-const STEP = 0.1
-
-const X_AXIS = { ...RESISTANCE_AXIS, title: 'Resistance R (Ω)', ticks: [1, 5, 10, 15, 20] }
-const Y_AXIS = { ...CURRENT_AXIS, title: 'Current I (A)', ticks: [0.1, 1, 2, 3, 4, 5] }
-
-const PROBLEMS: Record<EvaluationProblem, string> = {
-  'division-by-zero': 'your formula divides by zero',
-  'not-real': 'your formula takes a root of a negative number',
-  'too-large': 'your formula gives a number that is too large',
-  'unknown-variable': 'your formula uses an unknown variable',
-}
+const MAPS = { 'ohms-law': OHMS_LAW_MAP, kcl: KCL_MAP, kvl: KVL_MAP, thevenin: THEVENIN_MAP, norton: NORTON_MAP, momentum: MOMENTUM_MAP }
+const LABS = { 'ohms-law': OhmsLawLab, kcl: KclLab, kvl: KvlLab, thevenin: TheveninLab, norton: NortonLab, dijkstra: DijkstraLab, momentum: MomentumLab, 'newton-raphson': NewtonLab }
+const titleOf = (concept: ConceptId) => CONCEPTS.find((c) => c.id === concept)!.title
 
 export function App() {
-  const [source, setSource] = useState('10*I')
-  const [resistance, setResistance] = useState(10)
-  const [current, setCurrent] = useState(1)
-  const [heating, setHeating] = useState(false)
+  const route = useRoute()
+  // Kept here so a student can visit another page and come back to the same step.
+  const [ohmsLaw, dispatchOhmsLaw] = useReducer(lessonReducer, undefined, startLesson)
+  const [kcl, dispatchKcl] = useReducer(kclReducer, undefined, startKcl)
+  const [kvl, dispatchKvl] = useReducer(kvlReducer, undefined, startKvl)
+  const [thevenin, dispatchThevenin] = useReducer(theveninReducer, undefined, startThevenin)
+  const [norton, dispatchNorton] = useReducer(nortonReducer, undefined, startNorton)
+  const [roads, dispatchRoads] = useReducer(dijkstraReducer, undefined, startDijkstra)
+  const [crashes, dispatchCrashes] = useReducer(momentumReducer, undefined, startMomentum)
+  const [lines, dispatchLines] = useReducer(newtonReducer, undefined, startNewton)
 
-  const parsed = useMemo(() => parseFormula(source, VARIABLES), [source])
-  const map = useMemo(() => (parsed.ok ? ohmsLawTruthMap(parsed.node, heating) : null), [parsed, heating])
+  const [ways, dispatchWays] = useReducer(waysReducer, undefined, startWays)
 
-  let error: string | null = null
-  if (!parsed.ok) error = parsed.error
-  else if (map?.problem && map.undefinedCount === map.total) {
-    error = `At every point, ${PROBLEMS[map.problem]}. Change it to see a map.`
+  const title = route ? { lesson: titleOf(route.concept), 'second-way': WAYS[route.concept].title, lab: 'Free lab', 'truth-map': 'Truth Map' }[route.page] : null
+  const address = route ? `${route.concept}/${route.page}` : ''
+  useEffect(() => {
+    document.title = title ? `${title} | WhyLab` : 'WhyLab'
+    window.scrollTo({ top: 0 })
+  }, [title, address])
+
+  if (!route) {
+    return (
+      <>
+        <Materials />
+        <Header route={null} />
+        <Home />
+      </>
+    )
   }
 
-  const shownMap = error === null ? map : null
-  const actual = modelVoltage(current, resistance, heating)
-
+  const Lab = LABS[route.concept]
   return (
-    <main className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-10">
-      <header className="max-w-2xl">
-        <p className="font-semibold text-holds-ink">WhyLab</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-balance">Where is your formula true?</h1>
-        <p className="mt-2 text-muted">
-          Write a formula for the voltage across a resistor. The Truth Map tests it at 11,200 combinations of
-          resistance and current.
-        </p>
-      </header>
-
-      {/* The result sits next to the sliders on phones and above the map on wider screens,
-          so students see it change while dragging. */}
-      <div className="mt-8 grid gap-x-12 gap-y-6 lg:grid-cols-[21rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
-        <section aria-label="Formula">
-          <FormulaInput value={source} error={error} onChange={setSource} />
-        </section>
-
-        <section
-          aria-labelledby="map-title"
-          className="grid min-w-0 content-start gap-5 sm:grid-cols-2 lg:col-start-2 lg:row-span-2 lg:row-start-1"
-        >
-          <h2 id="map-title" className="text-lg font-semibold sm:col-span-2">
-            Truth Map
-          </h2>
-          {shownMap && <MapSummary map={shownMap} tolerancePercent={100 * TOLERANCE} />}
-          {shownMap ? (
-            <TruthMapView
-              map={shownMap}
-              xAxis={X_AXIS}
-              yAxis={Y_AXIS}
-              summary={`Truth Map of V = ${source.trim()}. It holds at ${shownMap.holds.toLocaleString('en-US')} of ${shownMap.total.toLocaleString('en-US')} tested points, ${formatShare(shownMap.holds, shownMap.total)}.`}
-              selected={{ x: resistance, y: current }}
-              onSelect={(point) => {
-                setResistance(toSliderStep(point.x))
-                setCurrent(toSliderStep(point.y))
-              }}
+    <>
+      <Materials />
+      <Header route={route} />
+      {route.page === 'truth-map' ? (
+        route.concept === 'dijkstra' ? (
+          <RouteMapPage />
+        ) : route.concept === 'newton-raphson' ? (
+          <StartMapPage />
+        ) : (
+          <TruthMapPage key={route.concept} subject={MAPS[route.concept]} />
+        )
+      ) : (
+        <main tabIndex={-1} className="outline-none">
+          {route.page === 'lab' ? (
+            <Lab />
+          ) : route.page === 'second-way' ? (
+            <SecondWay
+              key={route.concept}
+              concept={route.concept}
+              way={WAYS[route.concept]}
+              state={ways[route.concept]}
+              dispatch={(action) => dispatchWays({ concept: route.concept, action })}
             />
+          ) : route.concept === 'kcl' ? (
+            <KclLesson state={kcl} dispatch={dispatchKcl} />
+          ) : route.concept === 'kvl' ? (
+            <KvlLesson state={kvl} dispatch={dispatchKvl} />
+          ) : route.concept === 'thevenin' ? (
+            <TheveninLesson state={thevenin} dispatch={dispatchThevenin} />
+          ) : route.concept === 'norton' ? (
+            <NortonLesson state={norton} dispatch={dispatchNorton} />
+          ) : route.concept === 'dijkstra' ? (
+            <DijkstraLesson state={roads} dispatch={dispatchRoads} />
+          ) : route.concept === 'momentum' ? (
+            <MomentumLesson state={crashes} dispatch={dispatchCrashes} />
+          ) : route.concept === 'newton-raphson' ? (
+            <NewtonLesson state={lines} dispatch={dispatchLines} />
           ) : (
-            <p className="border border-dashed border-muted px-4 py-16 text-center text-muted sm:col-span-2 sm:row-start-3">
-              The map appears when your formula can be calculated.
-            </p>
+            <OhmsLawLesson state={ohmsLaw} dispatch={dispatchOhmsLaw} />
           )}
-          <PointResult
-            resistance={resistance}
-            current={current}
-            modelVoltage={actual}
-            prediction={predict(parsed.ok ? parsed.node : null, current, resistance, actual)}
-            tolerance={TOLERANCE}
-          />
-        </section>
-
-        <section aria-label="Conditions" className="space-y-6 lg:col-start-1 lg:row-start-2">
-          <ValueSlider
-            label="Resistance R"
-            unit="Ω"
-            unitName="ohms"
-            {...RESISTANCE}
-            step={STEP}
-            value={resistance}
-            onChange={setResistance}
-          />
-          <ValueSlider
-            label="Current I"
-            unit="A"
-            unitName="amperes"
-            {...CURRENT}
-            step={STEP}
-            value={current}
-            onChange={setCurrent}
-          />
-          <HeatingSwitch checked={heating} onChange={setHeating} />
-        </section>
-      </div>
-    </main>
+        </main>
+      )}
+    </>
   )
-}
-
-function predict(formula: FormulaNode | null, I: number, R: number, actual: number): Prediction {
-  if (!formula) return { problem: 'fix your formula to compare it' }
-  const result = evaluate(formula, { I, R })
-  if (!result.ok) return { problem: PROBLEMS[result.problem] }
-  return { value: result.value, comparison: compare(result.value, actual, TOLERANCE) }
-}
-
-function toSliderStep(value: number): number {
-  return Number(value.toFixed(1))
 }

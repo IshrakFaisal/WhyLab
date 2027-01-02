@@ -58,6 +58,17 @@ describe('rejected input has a clear message', () => {
     expect(errorOf('10*X')).toMatch(/"X" is not a variable here/)
   })
 
+  it('names with numbers in them, run together or in capitals', () => {
+    const errorFor = (source: string) => {
+      const parsed = parseFormula(source, ['m1', 'v1', 'm2', 'v2'])
+      return parsed.ok ? null : parsed.error
+    }
+    expect(errorFor('m1v1 + m2v2')).toBe('Put a * between variables: m1*v1.')
+    expect(errorFor('M1*v1')).toBe('Use a small letter: m1.')
+    expect(errorFor('m1v3')).toMatch(/"m1v3" is not a variable here/)
+    expect(errorFor('m1*v1 + m2*v2')).toBeNull()
+  })
+
   it('a lower-case variable', () => {
     expect(errorOf('10*i')).toMatch(/capital I/)
   })

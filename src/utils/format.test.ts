@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatErrorPercent, formatQuantity, formatShare } from './format'
+import { formatCurrent, formatErrorPercent, formatQuantity, formatShare } from './format'
 
 describe('formatShare', () => {
   it.each([
@@ -38,5 +38,16 @@ describe('formatErrorPercent', () => {
 
   it.each([10.1, 1e200, Infinity])('keeps a huge error of %d readable', (relativeError) => {
     expect(formatErrorPercent({ holds: false, difference: 1, relativeError }, 0.05)).toBe('over 1,000%')
+  })
+})
+
+describe('formatCurrent', () => {
+  it.each([
+    [0, '0.00'],
+    [0.075, '0.075'],
+    [0.6, '0.60'],
+    [4, '4.00'],
+  ])('%d A reads %s', (value, expected) => {
+    expect(formatCurrent(value)).toBe(expected)
   })
 })
